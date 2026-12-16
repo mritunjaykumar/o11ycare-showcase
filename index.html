@@ -49,10 +49,10 @@
   <div class="section-heading">
     <p class="eyebrow">HOW IT WORKS</p>
     <h2>Proven open-source parts.<br>One platform around them.</h2>
-    <p>Your apps write logs as they do today. A collector on each node tags every line with its team, using a label only the cluster admin can set. A disk-backed aggregator groups the logs by team and keeps retrying. A Go dispatcher checks that each batch belongs to one known team before handing it to Loki. Each team searches its own logs in its own Grafana space, and the pipeline reports its own health.</p>
+    <p>Your apps write logs as they do today. A forwarder on each node tags every line with its team, using a label only the cluster admin can set. A disk-backed aggregator groups the logs by team and keeps retrying. A Go dispatcher checks that each batch belongs to one known team before handing it to Loki. Each team searches its own logs in its own Grafana space, and the pipeline reports its own health.</p>
   </div>
   <figure class="diagram" style="margin:0">
-    <img src="architecture.svg" alt="o11ycare architecture: apps, collector, aggregator, dispatcher and log store in a row; Grafana with one space per team; a metrics collector and store feeding pipeline dashboards." width="1240" height="640">
+    <img src="architecture.svg" alt="o11ycare architecture: apps, forwarder, aggregator, dispatcher and log store in a row; Grafana with one space per team; a metrics collector and store feeding pipeline dashboards." width="1240" height="640">
   </figure>
   <p class="diagram-note">Scroll sideways on small screens. Loki can run in the same cluster or anywhere you configure for each team.</p>
   <div class="legend">
