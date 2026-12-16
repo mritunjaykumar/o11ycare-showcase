@@ -96,14 +96,11 @@
     <div class="glance">
       <div class="glance-head">
         <div><p class="eyebrow">PIPELINE HEALTH AT A GLANCE</p><h3>Questions the dispatcher answers with its own metrics</h3></div>
-        <p>The dispatcher exposes 17 metrics of its own, in Prometheus format. Here are six of them.</p>
+        <p>The dispatcher exposes 17 metrics of its own, in Prometheus format. Here are three of them.</p>
       </div>
         <div class="metric-row"><span>Did every log line arrive?</span><div><code>log_dispatcher_received_records_total</code><code>log_dispatcher_forwarded_records_total</code></div></div>
         <div class="metric-row"><span>Why was a batch refused?</span><div><code>log_dispatcher_rejected_batches_total{reason}</code></div></div>
-        <div class="metric-row"><span>How late are the logs?</span><div><code>log_dispatcher_delivery_delay_seconds</code></div></div>
-        <div class="metric-row"><span>Is the log store struggling?</span><div><code>log_dispatcher_retry_responses_total{reason}</code></div></div>
-        <div class="metric-row"><span>How fast is Loki answering?</span><div><code>log_dispatcher_loki_request_duration_seconds</code></div></div>
-        <div class="metric-row"><span>Are we near capacity?</span><div><code>log_dispatcher_in_flight_requests</code><code>log_dispatcher_in_flight_limit</code></div></div>
+        <div class="metric-row"><span>Is Loki authentication turned off?</span><div><code>log_dispatcher_loki_auth_skipped</code></div></div>
     </div>
   </div>
 </section>
