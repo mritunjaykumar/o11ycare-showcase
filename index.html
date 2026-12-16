@@ -35,7 +35,7 @@
     <div class="evidence-body">
       <p class="label">TESTED, NOT PROMISED</p>
       <h3>Two teams. 50,000 numbered log lines each.<br>Then we broke things.</h3>
-      <div class="run"><span>Gateway stopped mid-stream</span><small>restored after the generators finished</small><b>100,000 / 100,000</b></div>
+      <div class="run"><span>Dispatcher stopped mid-stream</span><small>restored after the generators finished</small><b>100,000 / 100,000</b></div>
       <div class="run"><span>Log store taken offline</span><small>Loki scaled to zero while both teams sent logs</small><b>100,000 / 100,000</b></div>
       <div class="run"><span>Buffer service restarted</span><small>with undelivered logs still on its disk</small><b>100,000 / 100,000</b></div>
       <p class="note">Every numbered line arrived after recovery, with no duplicates seen. Tested on a single local Kubernetes cluster, with outages lasting minutes.</p>
@@ -49,16 +49,16 @@
   <div class="section-heading">
     <p class="eyebrow">HOW IT WORKS</p>
     <h2>Proven open-source parts.<br>One platform around them.</h2>
-    <p>Your apps write logs as they do today. A collector on each node tags every line with its team, using a label only the cluster admin can set. A disk-backed buffer groups the logs by team and keeps retrying. A Go gateway checks that each batch belongs to one known team before handing it to Loki. Each team searches its own logs in its own Grafana space, and the pipeline reports its own health.</p>
+    <p>Your apps write logs as they do today. A collector on each node tags every line with its team, using a label only the cluster admin can set. A disk-backed buffer groups the logs by team and keeps retrying. A Go dispatcher checks that each batch belongs to one known team before handing it to Loki. Each team searches its own logs in its own Grafana space, and the pipeline reports its own health.</p>
   </div>
   <figure class="diagram" style="margin:0">
-    <img src="architecture.svg" alt="o11ycare architecture: apps, collector, buffer, gateway and log store in a row; Grafana with one space per team; a metrics collector and store feeding pipeline dashboards." width="1240" height="640">
+    <img src="architecture.svg" alt="o11ycare architecture: apps, collector, buffer, dispatcher and log store in a row; Grafana with one space per team; a metrics collector and store feeding pipeline dashboards." width="1240" height="640">
   </figure>
   <p class="diagram-note">Scroll sideways on small screens. Loki can run in the same cluster or anywhere you configure for each team.</p>
   <div class="legend">
     <article><b>Team identity from the admin</b><p>Apps can't choose or fake which team they belong to. Anything an app writes in its own log lines is ignored.</p></article>
     <article><b>At-least-once delivery</b><p>The buffer keeps logs until the log store accepts them. A retry can repeat a line, but logs aren't silently dropped.</p></article>
-    <article><b>A stateless gateway</b><p>The Go gateway keeps no state, so copies are interchangeable. Bad configuration stops it at startup with a clear message.</p></article>
+    <article><b>A stateless dispatcher</b><p>The Go dispatcher keeps no state, so copies are interchangeable. Bad configuration stops it at startup with a clear message.</p></article>
     <article><b>Isolation in two places</b><p>Each team gets its own Grafana space. Other workloads in the cluster can't reach the pipeline's internal services.</p></article>
   </div>
 </section>
@@ -75,7 +75,7 @@
         <span class="number">01 / DURABILITY</span>
         <h3>An outage pauses your logs. It doesn't lose them.</h3>
         <p>When the log pipeline goes down, many setups drop logs, often from the very incident you're now debugging.</p>
-        <p class="proof">We stopped the gateway, then the log store, then restarted the buffer service, each while two teams were sending 50,000 numbered log lines apiece. Every line arrived once the system came back, with no gaps and no duplicates seen.</p>
+        <p class="proof">We stopped the dispatcher, then the log store, then restarted the buffer service, each while two teams were sending 50,000 numbered log lines apiece. Every line arrived once the system came back, with no gaps and no duplicates seen.</p>
         <div class="limits"><p><strong>LIMITS</strong>Tested on a single local cluster, with outages lasting minutes. A full disk, a lost node and long outages haven't been tested yet.</p></div>
       </article>
       <article>
@@ -104,7 +104,7 @@
       <p>What let one engineer deliver this quickly was the method, not a tool: write a precise spec, then loop through build and test until the spec is met. Every requirement was written before its code, and nothing counted as done until its test passed.</p>
       <p>Claude Code worked inside that loop as a pair programmer, drafting changes against one requirement at a time. The requirements, the design decisions and the review of every change stayed with me.</p>
       <div class="numbers">
-        <div><strong>25</strong><span>numbered gateway requirements, each tested</span></div>
+        <div><strong>25</strong><span>numbered dispatcher requirements, each tested</span></div>
         <div><strong>21</strong><span>design decisions written down</span></div>
         <div><strong>160+</strong><span>automated Go tests</span></div>
       </div>
@@ -127,7 +127,7 @@
     <div class="stack"><span>Go</span><span>Kubernetes</span><span>Helm</span><span>Vector</span><span>Loki</span><span>Grafana</span><span>Prometheus agent</span><span>Mimir</span></div>
   </div>
   <div class="status-list">
-    <article><span class="badge available">WORKING TODAY</span><h3>The complete multi-team log path</h3><p>Collection and team tagging, the disk buffer and outage recovery, gateway checks, one Grafana space per team, network isolation for the pipeline, and pipeline dashboards.</p></article>
+    <article><span class="badge available">WORKING TODAY</span><h3>The complete multi-team log path</h3><p>Collection and team tagging, the disk buffer and outage recovery, dispatcher checks, one Grafana space per team, network isolation for the pipeline, and pipeline dashboards.</p></article>
     <article><span class="badge planned">BEFORE THE FIRST CUSTOMER</span><h3>Operations</h3><p>Alert rules, an install on a second kind of cluster, a guide for sizing the buffer, and runbooks for adding a team, rotating keys and upgrading.</p></article>
     <article><span class="badge">BEYOND THE MVP</span><h3>Scale and control</h3><p>Per-team usage caps, adding teams without a restart, multiple clusters, and encrypted traffic between services.</p></article>
   </div>
