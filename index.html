@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>o11ycare | A pause in delivery, not a gap in your logs</title>
+<meta name="description" content="o11ycare is a multi-tenant Kubernetes log pipeline built around Loki and Grafana. Teams share one platform, each sees only its own logs, and an outage delays delivery instead of losing it.">
+<meta name="theme-color" content="#122456">
+<meta property="og:title" content="o11ycare: a pause in delivery, not a gap in your logs">
+<meta property="og:description" content="A multi-tenant Kubernetes log pipeline around Loki and Grafana, proven by outage tests. Built in Go, spec first.">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="announcement">INDEPENDENT ENGINEERING PROJECT <span>/</span> Built in Go around Grafana's open-source stack</div>
+<header class="wrap header">
+  <a class="brand" href="#main"><img src="logo.svg" width="32" height="32" alt="">o11ycare</a>
+  <nav aria-label="Main navigation"><a href="#design">How it works</a><a href="#cases">Why teams need it</a><a href="#built">How it was built</a></nav>
+  <a class="button small" href="https://www.linkedin.com/in/mritunjay-kumar-8252572/" target="_blank" rel="noopener noreferrer">Meet the builder ↗</a>
+</header>
+
+<main id="main">
+<div class="hero-bg"><section class="hero wrap">
+  <div>
+    <p class="eyebrow">FOR PLATFORM TEAMS RUNNING SHARED KUBERNETES</p>
+    <h1>A pause in delivery.<br><em>Not a gap</em> in your logs.</h1>
+    <p class="lead">o11ycare is a multi-tenant log pipeline for Kubernetes, built around Loki and Grafana. Many teams share one platform, each team sees only its own logs, and an outage delays delivery instead of losing data.</p>
+    <div class="actions"><a class="button" href="#cases">See why teams need it →</a><a class="secondary" href="#design">See how it works ↓</a></div>
+    <p class="hero-note">Grafana's open-source stack gives you the parts. o11ycare is the platform around them.</p>
+  </div>
+  <aside class="evidence" aria-label="Outage test results">
+    <div class="evidence-bar"><span>outage-tests</span><span>RESULT</span></div>
+    <div class="evidence-body">
+      <p class="label">TESTED, NOT PROMISED</p>
+      <h3>Two teams. 50,000 numbered log lines each.<br>Then we broke things.</h3>
+      <div class="run"><span>Gateway stopped mid-stream</span><small>restored after the generators finished</small><b>100,000 / 100,000</b></div>
+      <div class="run"><span>Log store taken offline</span><small>Loki scaled to zero while both teams sent logs</small><b>100,000 / 100,000</b></div>
+      <div class="run"><span>Buffer service restarted</span><small>with undelivered logs still on its disk</small><b>100,000 / 100,000</b></div>
+      <p class="note">Every numbered line arrived after recovery, with no duplicates seen. Tested on a single local Kubernetes cluster, with outages lasting minutes.</p>
+    </div>
+  </aside>
+</section></div>
+
+<div class="strip"><div class="wrap"><span>Outages delay delivery instead of losing logs</span><span>Each team sees only its own logs</span><span>Every dropped batch is counted, with a reason</span></div></div>
+
+<section class="section wrap" id="design">
+  <div class="section-heading">
+    <p class="eyebrow">HOW IT WORKS</p>
+    <h2>Proven open-source parts.<br>One platform around them.</h2>
+    <p>Your apps write logs as they do today. A collector on each node tags every line with its team, using a label only the cluster admin can set. A disk-backed buffer groups the logs by team and keeps retrying. A Go gateway checks that each batch belongs to one known team before handing it to Loki. Each team searches its own logs in its own Grafana space, and the pipeline reports its own health.</p>
+  </div>
+  <figure class="diagram" style="margin:0">
+    <img src="architecture.svg" alt="o11ycare architecture: apps, collector, buffer, gateway and log store in a row; Grafana with one space per team; a metrics collector and store feeding pipeline dashboards." width="1240" height="640">
+  </figure>
+  <p class="diagram-note">Scroll sideways on small screens. Loki can run in the same cluster or anywhere you configure for each team.</p>
+  <div class="legend">
+    <article><b>Team identity from the admin</b><p>Apps can't choose or fake which team they belong to. Anything an app writes in its own log lines is ignored.</p></article>
+    <article><b>At-least-once delivery</b><p>The buffer keeps logs until the log store accepts them. A retry can repeat a line, but logs aren't silently dropped.</p></article>
+    <article><b>A stateless gateway</b><p>The Go gateway keeps no state, so copies are interchangeable. Bad configuration stops it at startup with a clear message.</p></article>
+    <article><b>Isolation in two places</b><p>Each team gets its own Grafana space. Other workloads in the cluster can't reach the pipeline's internal services.</p></article>
+  </div>
+</section>
+
+<section class="cases" id="cases">
+  <div class="wrap">
+    <div class="section-heading">
+      <p class="eyebrow">WHY TEAMS NEED IT</p>
+      <h2>Three problems every shared<br>logging platform has to solve.</h2>
+      <p>Each claim below is backed by a repeatable test, and each one says what hasn't been proven yet.</p>
+    </div>
+    <div class="stories">
+      <article>
+        <span class="number">01 / DURABILITY</span>
+        <h3>An outage pauses your logs. It doesn't lose them.</h3>
+        <p>When the log pipeline goes down, many setups drop logs, often from the very incident you're now debugging.</p>
+        <p class="proof">We stopped the gateway, then the log store, then restarted the buffer service, each while two teams were sending 50,000 numbered log lines apiece. Every line arrived once the system came back, with no gaps and no duplicates seen.</p>
+        <div class="limits"><p><strong>LIMITS</strong>Tested on a single local cluster, with outages lasting minutes. A full disk, a lost node and long outages haven't been tested yet.</p></div>
+      </article>
+      <article>
+        <span class="number">02 / ISOLATION</span>
+        <h3>One shared platform, with each team's logs kept separate.</h3>
+        <p>Teams either run their own logging stacks, which is costly, or share one where anyone can read anyone's logs.</p>
+        <p class="proof">Teams can't choose or fake which team their logs belong to. A batch that mixes teams, or names an unknown team, is refused. In tests, a user from one team couldn't see another team's logs, even with a forged team header, and other workloads couldn't reach the pipeline's internal services.</p>
+        <div class="limits"><p><strong>LIMITS</strong>Up to 10 teams, and no per-team usage caps yet, so one busy team can use more of the shared buffer.</p></div>
+      </article>
+      <article>
+        <span class="number">03 / ACCOUNTABILITY</span>
+        <h3>You can prove nothing went missing.</h3>
+        <p>"Did we lose any logs?" is a question most pipelines can't answer.</p>
+        <p class="proof">Every dropped or refused batch is counted, with the reason. The pipeline measures how long logs take to arrive and how often it retries, and shows both on dashboards. The tests don't just count records: they number every log line and check that each one arrived.</p>
+        <div class="limits"><p><strong>LIMITS</strong>Alerts on these signals come with the first customer deployment.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="engineering" id="built">
+  <div class="wrap engineering-grid">
+    <div>
+      <p class="eyebrow">HOW IT WAS BUILT</p>
+      <h2>Structured specs.<br>Tight loops. Faster delivery.</h2>
+      <p>What let one engineer deliver this quickly was the method, not a tool: write a precise spec, then loop through build and test until the spec is met. Every requirement was written before its code, and nothing counted as done until its test passed.</p>
+      <p>Claude Code worked inside that loop as a pair programmer, drafting changes against one requirement at a time. The requirements, the design decisions and the review of every change stayed with me.</p>
+      <div class="numbers">
+        <div><strong>25</strong><span>numbered gateway requirements, each tested</span></div>
+        <div><strong>21</strong><span>design decisions written down</span></div>
+        <div><strong>160+</strong><span>automated Go tests</span></div>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><strong>Write the requirement first</strong><p>Each one says what must happen, how a test will show it, and what happens when things fail.</p></li>
+      <li><strong>Record the decision</strong><p>Short decision records explain choices like where team identity comes from, and what was traded away.</p></li>
+      <li><strong>Build in small loops</strong><p>One requirement at a time: draft, review, test, repeat. Claude Code speeds up the drafting; I review every change before it lands.</p></li>
+      <li><strong>Let the tests decide</strong><p>Unit tests, chart tests and end-to-end outage tests on a real cluster. A requirement is done when its test passes.</p></li>
+      <li><strong>Publish the limits</strong><p>A boundaries document lists what has not been tested, so no one reads a green test as a bigger promise.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section wrap status">
+  <div>
+    <p class="eyebrow">WHERE IT STANDS</p>
+    <h2>A working MVP.<br>A clear list of what's next.</h2>
+    <p>Everything marked as working has been installed and tested on a local Kubernetes cluster. It hasn't run in production yet.</p>
+    <div class="stack"><span>Go</span><span>Kubernetes</span><span>Helm</span><span>Vector</span><span>Loki</span><span>Grafana</span><span>Prometheus agent</span><span>Mimir</span></div>
+  </div>
+  <div class="status-list">
+    <article><span class="badge available">WORKING TODAY</span><h3>The complete multi-team log path</h3><p>Collection and team tagging, the disk buffer and outage recovery, gateway checks, one Grafana space per team, network isolation for the pipeline, and pipeline dashboards.</p></article>
+    <article><span class="badge planned">BEFORE THE FIRST CUSTOMER</span><h3>Operations</h3><p>Alert rules, an install on a second kind of cluster, a guide for sizing the buffer, and runbooks for adding a team, rotating keys and upgrading.</p></article>
+    <article><span class="badge">BEYOND THE MVP</span><h3>Scale and control</h3><p>Per-team usage caps, adding teams without a restart, multiple clusters, and encrypted traffic between services.</p></article>
+  </div>
+</section>
+
+<section class="cta wrap" id="builder">
+  <div>
+    <p class="eyebrow">BUILT BY JAY KUMAR</p>
+    <h2>Platform engineering,<br>proven by tests.</h2>
+    <p>o11ycare brings together Go services, Kubernetes, and observability tooling into one platform that a team could run. I'm happy to walk through the code, the decision records and the test reports.</p>
+    <a class="secondary" href="https://mritunjaykumar.github.io/kubecompass-showcase/" target="_blank" rel="noopener noreferrer">Explore my other project: KubeCompass ↗</a>
+  </div>
+  <a class="button" href="https://www.linkedin.com/in/mritunjay-kumar-8252572/" target="_blank" rel="noopener noreferrer">Let's connect on LinkedIn ↗</a>
+</section>
+</main>
+
+<footer class="wrap footer">
+  <a class="brand" href="#main"><img src="logo.svg" width="26" height="26" alt="">o11ycare</a>
+  <p>A pause in delivery. Not a gap in your logs.</p>
+  <span>Independent project. Not affiliated with or endorsed by Grafana Labs, Datadog (Vector) or the CNCF.</span>
+</footer>
+</body>
+</html>
